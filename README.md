@@ -121,6 +121,18 @@ The USB device and p2 remain present. The stick is never modified by the TV.
 On reboot `/tmp` disappears and still-armed p1 repeats the same idempotent
 bootstrap.
 
+## USB-free persistence
+
+After the initial USB boot, `tools/build_persistent.py` builds a loop-mounted
+trigger hooked through the signed keymap cache eval at
+`/var/lib/xkb/cache_version.txt`. The boot hook stays out of the way when a USB
+stick is present and otherwise uses the same trigger, cave and stage1 flow,
+with `do_exit(0)` on the trigger thread to avoid the standby hang described in
+issue #7. See [USB-free persistent boot](docs/PERSISTENT-BOOT.md) for the build,
+installation, optional `$P2/post-boot.sh` hook, verification and rollback
+steps. The persistent path is separately verified on `QN65Q70RAFXZA` with
+`T-MSMAKUC-1500.5`.
+
 ## Optional research `/dev/kmem`
 
 Stock firmware has both `CONFIG_DEVMEM=n` and `CONFIG_DEVKMEM=n`. To include a
@@ -157,7 +169,7 @@ the derivation directly. See `payload/README-BUILD.md` and
 ## Repository layout
 
 ```text
-tools/                 image, trigger, cave, kernel-stage and ksymtab builders
+tools/                 image, trigger, cave, kernel-stage, persistence and ksymtab builders
 payload/               dropbear patch/binary and optional research_kmem module
 lab/                   vendor-kernel/QEMU lab (firmware and GPL source omitted)
 research/findings/      exFAT/ext4/NTFS and CEC analysis
