@@ -39,7 +39,9 @@ Replace `/dev/sdX` carefully: flashing destroys that device.
    - saves post-copy `r1` and restores SP to the genuine task kernel stack;
    - flushes the copied stage and jumps to it.
 4. The kernel stage patches the UEP verifier at `0xc01d49b8`, flushes that
-   instruction range, then starts the signed `/bin/bash` with UMH_NO_WAIT.
+   instruction range, starts the signed `/bin/bash` with UMH_NO_WAIT, and exits
+   the trigger thread with `do_exit(0)` (`tv` profile) instead of parking it,
+   so it cannot hold the USB mount and block standby on Tizen 5.
 5. Optional `--beacon HOST:PORT` opens a background interactive root Bash;
    stage1 continues immediately rather than waiting for that shell to exit.
 6. Physical-TV mount path is `/opt/media/USBDriveA2`; Bash feeds unsigned
@@ -86,6 +88,7 @@ All TV addresses come from the shipped T-MSMDEUC uImage, never the lab kernel:
 | `memcpy` | `0xc02014c0` |
 | UEP verification gate | `0xc01d49b8` |
 | `call_usermodehelper` | `0xc003a2e4` |
+| `do_exit` (`tv` profile trigger exit) | `0xc0028ab8` |
 | `schedule_timeout_uninterruptible` | `0xc051edcc` |
 
 The cave is 3,240 zero bytes between ARM head code and main text. Ghidra and an
