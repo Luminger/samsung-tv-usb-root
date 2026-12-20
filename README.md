@@ -18,10 +18,11 @@ The USB has two partitions:
 
 The kernel chain is calibration-free: it uses an untouched runtime `ip`
 pointer, copies a stage into an unreferenced fixed core-text cave, flushes the
-cache, patches Samsung UEP, invokes signed Bash, then parks the corrupted task
-with `schedule_timeout_uninterruptible(LONG_MAX)`. No UART, Developer Mode,
-pairing, device-specific stack address, bind mount, `/root` write, firmware
-rewrite, or module padding is required.
+cache, patches Samsung UEP, invokes signed Bash, then exits the corrupted task
+with `do_exit(0)` for the `tv` profile (the lab profiles keep the parked
+`schedule_timeout_uninterruptible(LONG_MAX)` behavior so the task can be
+inspected). No UART, Developer Mode, pairing, device-specific stack address,
+bind mount, `/root` write, firmware rewrite, or module padding is required.
 
 ## Status
 
